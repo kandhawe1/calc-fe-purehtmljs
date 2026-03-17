@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Mobile viewport -->
+<link rel="apple-touch-icon" type="image/png" href="16x.png" />
+<meta name="apple-mobile-web-app-title" content="StoxBox">
+<link rel="shortcut icon" type="image/x-icon" href="16x.png" />
+<link rel="mask-icon" type="image/x-icon" href="16x.png" color="#111" />
+<title>SIP Calculator</title>
+<link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+/* Add some responsive design */
+@-webkit-keyframes bounce {
+  /* (Existing bounce keyframes) */
+}
+
+@keyframes bounce {
+  /* (Existing bounce keyframes) */
+}
+
+/* Slider and input styles remain unchanged */
+input[type="number"] {
+  width: 100px;
+  padding: 4px 5px;
+  border: 1px solid #bbb;
+  border-radius: 3px;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 7px;
+  background: #c8c8c8;
+  border-radius: 5px;
+  background-image: linear-gradient(#26175C, #3C1DAE);
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .wrapper {
+    flex-direction: column;
+  }
+  #one, #two {
+    width: 100%;
+    margin-bottom: 20px;
+    border: none;
+  }
+  #one {
+    border-bottom: 2px solid #000;
+  }
+}
+
+@media (max-width: 576px) {
+  h3 {
+    font-size: 1.2rem;
+  }
+  .loan-amount, .Interest, .Loan {
+    padding: 10px;
+  }
+  input[type="number"] {
+    width: 70px;
+  }
+  input[type="range"] {
+    height: 5px;
+  }
+  .piechart {
+    padding: 10px 0;
+  }
+  .calculator {
+    margin: 0 auto;
+    width: 100%;
+  }
+}
+
+@media (max-width: 400px) {
+  .wrapper {
+    flex-direction: column;
+  }
+  #one, #two {
+    width: 100%;
+    margin-bottom: 20px;
+    border: none;
+  }
+  .wrapper div {
+    padding: 5px;
+  }
+  #one {
+    border-bottom: 2px solid #000;
+  }
+}
+
+.parent {
+    display: flex;
+    justify-content: space-between;
+    border: 1px solid #000;
+    padding: 5px;
+    flex-wrap: wrap; /* Allows the elements to wrap when needed */
+}
+
+.left, .right {
+    width: 48%;
+    padding: 5px;
+    box-sizing: border-box; /* Ensures padding doesn't affect width */
+}
+
+.left {
+    background-color: lightblue;
+}
+
+.right {
+    background-color: lightgreen;
+}
+
+/* Media query for mobile screens */
+@media (max-width: 768px) {
+    .left, .right {
+        width: 100%; /* Make both divs take full width on small screens */
+        margin-bottom: 10px; /* Add some space between them */
+    }
+}
+
+.parentTxtInput {
+    flex-direction: column;
+    align-items: flex-start; /* Aligns text and input to the left */
+    margin: 10px;
+}
+
+.childTxtInput, .childinputTxtInput {
+    margin-bottom: 10px; /* Adds space between the elements */
+}
+
+.childinputTxtInput {
+    padding: 5px;
+    width: 200px;
+}
+
+</style>
+
+<script>
+  window.console = window.console || function(t) {};
+</script>
+
+</head>
+
+<body translate="no">
+  <!-- calculator -->
+  <div class="cal-wrapper m-4">
+    <div class="calulator-wrapper">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <div class="calculator" id="calculator">
+            <div class="loan-amount mb-5">
+              <div class="d-flex justify-content-between align-items-center">
+                <h3 class="animate__bounce">Monthly Investment</h3>
+				
+				<div class="parentTxtInput range-number">
+					<span class="childTxtInput">₹</span>
+					<input type="number" id="loanAmountNumber" class="childinputTxtInput" min="100000" max="10000000" value="1000000" oninput="loanAmountRange.value=value">
+				</div>
+
+              </div>
+              <input type="range" value="1000000" min="100000" max="10000000" id="loanAmountRange" oninput="loanAmountNumber.value=value" step="50000" />
+              <div class="d-flex justify-content-between">
+                <span>1 Lakh</span>
+                <span>1 Crore</span>
+              </div>
+            </div>
+
+            <div class="Interest mb-5">
+              <div class="d-flex justify-content-between align-items-center">
+                <h3>Annual Interest (%)</h3>
+				
+				<div class="parentTxtInput range-number">
+					<span class="childTxtInput">%</span>
+					<input type="number" id="interestNumber" class="childinputTxtInput" min="1" max="30" value="12" oninput="interestRange.value=value">
+				</div>
+				
+			
+              </div>
+              <input type="range" value="12" min="1" max="30" id="interestRange" oninput="interestNumber.value=value" step=".1" />
+              <div class="d-flex justify-content-between">
+                <span>1%</span>
+                <span>30%</span>
+              </div>
+            </div>
+
+            <div class="Loan Tenure">
+              <div class="d-flex justify-content-between align-items-center">
+                <h3>Tenure (in years)</h3>
+				<div class="parentTxtInput range-number">
+					<span class="childTxtInput">Yr</span>
+					<input type="number" id="tenureNumber" class="childinputTxtInput" min="1" max="30" value="5" oninput="tenureRange.value=value">
+				</div>
+              </div>
+              <input type="range" value="5" min="1" max="30" id="tenureRange" oninput="tenureNumber.value=value" step="1" />
+              <div class="d-flex justify-content-between">
+                <span>1 Year</span>
+                <span>30 Year</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 col-sm-6 m-auto">
+          <div class="piechart-wrapper">
+            <div class="piechart">
+              <canvas width="1000" height="1000" id="pieChart" style="width:100%; height:100%"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div><br><br></div>
+	  <div class="parent">
+		<div class="left"><center><h6>Invested</h6><h3 id="totalInvested"></h3></center></div>
+		<div class="right"><center><h6>Maturity</h6><h3 id="totalMaturity"></h3></center></div>
+	  </div>
+      <!--<div class="wrapper d-flex">
+        <div id="one">
+          <center><h6>Invested</h6><h3 id="totalInvested"></h3></center>
+        </div>
+        <div id="two">
+          <center><h6>Maturity</h6><h3 id="totalMaturity"></h3></center>
+        </div>
+      </div>-->
+    </div>
+  </div>
+  <!-- calculator -->
+
+<script id="rendered-js">
+  if (document.getElementById("calculator")) {
+  document.getElementsByTagName("body").onload = cal();
+}
+
+if (document.getElementById("calculator")) {
+  // slider styling and color functions
+  const rangeInputs = document.querySelectorAll('input[id="loanAmountRange"]');
+  const numberInput = document.querySelector('input[id="loanAmountNumber"]');
+  function handleInputChange(e) {
+    let target = e.target;
+    if (e.target.type !== "range") {
+      target = document.getElementById("loanAmountRange");
+    }
+    const min = target.min;
+    const max = target.max;
+    const val = target.value;
+    target.style.backgroundSize = (val - min) * 100 / (max - min) + "% 100%";
+  }
+  rangeInputs.forEach(input => {
+    input.addEventListener("input", handleInputChange);
+  });
+  numberInput.addEventListener("input", handleInputChange);
+  // slider styling and color functions
+
+  // Interest styling and color functions
+  const interestrangeInputs = document.querySelectorAll(
+  'input[id="interestRange"]');
+
+  const interestnumberInput = document.querySelector(
+  'input[id="interestNumber"]');
+
+  function handleInterestChange(e) {
+    let target = e.target;
+    if (e.target.type !== "range") {
+      target = document.getElementById("interestRange");
+    }
+    const min = target.min;
+    const max = target.max;
+    const val = target.value;
+    target.style.backgroundSize = (val - min) * 100 / (max - min) + "% 100%";
+  }
+  interestrangeInputs.forEach(input => {
+    input.addEventListener("input", handleInterestChange);
+  });
+  interestnumberInput.addEventListener("input", handleInterestChange);
+  // Interest styling and color functions
+
+  // Loan Tenure styling and color functions
+  const tenureInputs = document.querySelectorAll('input[id="tenureRange"]');
+  const tenureInput = document.querySelector('input[id="tenureNumber"]');
+  function handletenureChange(e) {
+    let target = e.target;
+    if (e.target.type !== "range") {
+      target = document.getElementById("tenureRange");
+    }
+    const min = target.min;
+    const max = target.max;
+    const val = target.value;
+    target.style.backgroundSize = (val - min) * 100 / (max - min) + "% 100%";
+  }
+  tenureInputs.forEach(input => {
+    input.addEventListener("input", handletenureChange);
+  });
+  tenureInput.addEventListener("input", handletenureChange);
+  // Loan Tenure styling and color functions
+}
+//calcualtion function
+function cal() {
+	let amount = document.getElementById("loanAmountRange").value;
+	let interest = document.getElementById("interestRange").value;
+	let tenure = document.getElementById("tenureRange").value;
+
+	let monthlyRate = (interest / 100) / 12; // Monthly interest rate
+	let months = tenure * 12; // Total months
+
+	let maturityAmount = amount * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) * (1 + monthlyRate);
+	
+	let totalInvtAmount = (amount * months);
+	let totalIntrAmount = maturityAmount - totalInvtAmount;
+
+
+	// pie chart
+	let intrAmount = Math.trunc(totalIntrAmount);
+	
+	var xValues = ["Invested Amount", "Interest Earned"];
+	var yValues = [totalInvtAmount, intrAmount];
+	var barColors = ["#26175C", "#3C1DAE"];
+
+	var ctx = document.getElementById("pieChart").getContext("2d");
+	if (window.myCharts != undefined) window.myCharts.destroy();
+	window.myCharts = new Chart(ctx, {
+	type: "doughnut",
+	data: {
+	  labels: xValues,
+	  datasets: [
+	  {
+		backgroundColor: barColors,
+		data: yValues,
+		borderWidth: "0" }] 
+	},
+	options: {
+	  title: {
+		display: true } 
+	} 
+	});
+	// pie chart
+	
+	var txtInvested = totalInvtAmount.toLocaleString('en-IN', 
+			{ maximumFractionDigits: 2, style: 'currency', currency: 'INR' });
+	
+	document.getElementById("totalInvested").innerHTML = txtInvested;
+	
+	var txtMaturity = maturityAmount.toLocaleString('en-IN', 
+			{ maximumFractionDigits: 2, style: 'currency', currency: 'INR' });
+	
+	document.getElementById("totalMaturity").innerHTML = txtMaturity;
+	
+	
+	var targetRange = document.getElementById("interestRange");
+	if( targetRange ){
+		const min = targetRange.min;
+		const max = targetRange.max;
+		const val = targetRange.value;
+		targetRange.style.backgroundSize = (val - min) * 100 / (max - min) + "% 100%";
+	}
+	
+	var targetAmount = document.getElementById("loanAmountRange");
+	if( targetAmount ){
+		const min = targetAmount.min;
+		const max = targetAmount.max;
+		const val = targetAmount.value;
+		targetAmount.style.backgroundSize = (val - min) * 100 / (max - min) + "% 100%";
+	}
+	
+	var targetTenure = document.getElementById("tenureRange");
+	if( targetTenure ){
+		const min = targetTenure.min;
+		const max = targetTenure.max;
+		const val = targetTenure.value;
+		targetTenure.style.backgroundSize = (val - min) * 100 / (max - min) + "% 100%";
+	}
+}
+
+//validate input fields
+function validateAmount() {
+  let val = document.getElementById("loanAmountNumber").value;
+  if (val < 100000 || val > 10000000) {
+    document.getElementById("loanAmountNumber").style.cssText = `
+        background-color: #f8d9d9;
+        border-color: #ff2020;
+        color: #ff2020;
+        `;
+  } else {
+    document.getElementById("loanAmountNumber").style.cssText = `
+        background-color: #fff;
+        border: 1px solid #464646;
+        color: #111;
+        `;
+  }
+}
+function validateInterest() {
+  let val = document.getElementById("interestNumber").value;
+  if (val < 1 || val > 30) {
+    document.getElementById("interestNumber").style.cssText = `
+        background-color: #f8d9d9;
+        border-color: #ff2020;
+        color: #ff2020;
+        `;
+  } else {
+    document.getElementById("interestNumber").style.cssText = `
+        background-color: #fff;
+        border: 1px solid #464646;
+        color: #111;
+        `;
+  }
+}
+function validateTenure() {
+  let val = document.getElementById("tenureNumber").value;
+  if (val < 1 || val > 30) {
+    document.getElementById("tenureNumber").style.cssText = `
+        background-color: #f8d9d9;
+        border-color: #ff2020;
+        color: #ff2020;
+        `;
+  } else {
+    document.getElementById("tenureNumber").style.cssText = `
+        background-color: #fff;
+        border: 1px solid #464646;
+        color: #111;
+        `;
+  }
+}
+
+	if (document.getElementById("calculator")) {
+	  document.getElementById("loanAmountRange").addEventListener("change", cal);
+	  document.getElementById("interestRange").addEventListener("change", cal);
+	  document.getElementById("tenureRange").addEventListener("change", cal);
+	  document.getElementById("loanAmountNumber").addEventListener("keyup", cal, true);
+	  document.getElementById("loanAmountNumber").addEventListener("keyup", validateAmount, true);
+	  document.getElementById("interestNumber").addEventListener("keyup", cal, true);
+	  document.getElementById("interestNumber").addEventListener("keyup", validateInterest, true);
+	  document.getElementById("tenureNumber").addEventListener("keyup", cal, true);
+	  document.getElementById("tenureNumber").addEventListener("keyup", validateTenure, true);
+	}
+    </script>
+</script>
+
+</body>
+</html>
